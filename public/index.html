@@ -1,0 +1,84 @@
+<!doctype html>
+
+
+<section>
+<h2>Login</h2>
+<input id="lemail" placeholder="Email" />
+<input id="lpass" placeholder="Password" />
+<button onclick="login()">Login</button>
+</section>
+
+
+<section>
+<h2>Book appointment</h2>
+<input id="pname" placeholder="Patient name" />
+<input id="pemail" placeholder="Patient email" />
+<input id="doctor" placeholder="Doctor name" />
+<input id="spec" placeholder="Specialization" />
+<input id="time" type="datetime-local" />
+<input id="reason" placeholder="Reason" />
+<button onclick="book()">Book</button>
+</section>
+
+
+<section>
+<h2>Appointments</h2>
+<ul id="list"></ul>
+</section>
+
+
+<script>
+const api = 'http://localhost:5000/api';
+
+
+async function register(){
+const body = {
+name: document.getElementById('rname').value,
+email: document.getElementById('remail').value,
+password: document.getElementById('rpass').value
+};
+const res = await fetch(api + '/register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)});
+console.log(await res.json());
+}
+
+
+async function login(){
+const body = { email: document.getElementById('lemail').value, password: document.getElementById('lpass').value };
+const res = await fetch(api + '/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)});
+console.log(await res.json());
+}
+
+
+async function book(){
+const body = {
+patientName: document.getElementById('pname').value,
+patientEmail: document.getElementById('pemail').value,
+doctor: document.getElementById('doctor').value,
+specialization: document.getElementById('spec').value,
+time: new Date(document.getElementById('time').value),
+reason: document.getElementById('reason').value
+};
+const res = await fetch(api + '/appointments', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)});
+const data = await res.json();
+console.log(data);
+await loadAppointments();
+}
+
+
+async function loadAppointments(){
+const res = await fetch(api + '/appointments');
+const data = await res.json();
+const list = document.getElementById('list');
+list.innerHTML = '';
+data.appointments.forEach(a => {
+const li = document.createElement('li');
+li.textContent = `${new Date(a.time).toLocaleString()} - ${a.patientName} with Dr. ${a.doctor} (${a.specialization})`;
+list.appendChild(li);
+});
+}
+
+
+loadAppointments();
+</script>
+</body>
+</html>
